@@ -46,6 +46,7 @@ View 가 ViewModel 을 바라보고 있다가, ViewModel 의 값이 바뀌면 Vi
 View <---> Model <---> Repository
 ```
 
+## 다이어그램
 ### 1. 커뮤니케이션 다이어그램
 
 [[참고자료](https://thinking-jmini.tistory.com/26)](https://thinking-jmini.tistory.com/26)
