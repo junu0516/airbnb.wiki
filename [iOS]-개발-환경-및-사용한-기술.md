@@ -1,4 +1,4 @@
-- 객체 지향 설계- MVVM
+- 객체 지향 설계
 - Unit Test
 - Property wrapper
 
