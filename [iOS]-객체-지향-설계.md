@@ -1,4 +1,4 @@
-## Jed & Rosa 의 아키텍쳐 용어 정의
+## 🔹 Jed & Rosa 의 아키텍쳐 용어 정의
 
 ### Entity
 
@@ -46,7 +46,7 @@ View 가 ViewModel 을 바라보고 있다가, ViewModel 의 값이 바뀌면 Vi
 View <---> Model <---> Repository
 ```
 
-## 다이어그램
+## 🔹 다이어그램
 ### 1. 커뮤니케이션 다이어그램
 
 ![1 커뮤니케이션-다이어그램](https://user-images.githubusercontent.com/12508578/172994537-1dccae00-1cdd-4b9b-a22d-d76fa9d58a1e.png)
