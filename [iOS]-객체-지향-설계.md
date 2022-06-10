@@ -21,7 +21,7 @@
 
 ### UseCase
 
-> 시스템의 동작을 사용자 입장에서 표현한 시나리오
+> 시스템의 동작을 사용자 입장에서 표현한 작은 단위의 시나리오
 > 
 - 단순히 값을 들고오고 하는 동작만 있는게 아니라, 요구사항을 반영하기 위해 일련의 시나리오에 따라서 로직을 수행하는 것이 UseCase
 - 내부에 Entity 를 가지며 관리한다
@@ -49,23 +49,21 @@ View <---> Model <---> Repository
 ## 다이어그램
 ### 1. 커뮤니케이션 다이어그램
 
-[[참고자료](https://thinking-jmini.tistory.com/26)](https://thinking-jmini.tistory.com/26)
+![1 커뮤니케이션-다이어그램](https://user-images.githubusercontent.com/12508578/172994537-1dccae00-1cdd-4b9b-a22d-d76fa9d58a1e.png)
 
-[[참고자료2](https://www.nextree.co.kr/p6753/)](https://www.nextree.co.kr/p6753/)
-
-![스크린샷 2022-05-31 오후 4.14.14.png](https://s3-us-west-2.amazonaws.com/secure.notion-static.com/ec9188a6-06d8-4834-a84b-59475e5533b6/스크린샷_2022-05-31_오후_4.14.14.png)
 
 ### 2. 상속, 참조관계
 
-![스크린샷 2022-05-31 오후 4.20.31.png](https://s3-us-west-2.amazonaws.com/secure.notion-static.com/3ea1de72-66d8-4478-abf3-f87e5a455ae5/스크린샷_2022-05-31_오후_4.20.31.png)
+![2 참조관계](https://user-images.githubusercontent.com/12508578/172994597-cf2d3fbd-4ff0-46d9-bb9d-278f1b7828e3.png)
 
-- UseCase 계층을 나누지 않는다
-    - ViewModel + UseCase 를 통합해서 하나의 계층으로 다룬다 ⇒ Model 이라고 명명
-    - 복잡해지면 레이어를 나누는 방향으로 한다
+- ViewModel + UseCase = UseCase  
+  - ViewModel + UseCase 를 통합해서 하나의 계층으로 다룬다 ⇒ UseCase 이라고 명명
+  - ViewModel 계층을 나누지 않는다
+  - 복잡해지면 레이어를 나누는 방향으로 한다
 
 ### 3. 클래스 다이어그램
 
 - 객체이름 정하기
 - 요청할때 사용할 메서드이름 정하기
 
-![스크린샷 2022-05-31 오후 4.22.47.png](https://s3-us-west-2.amazonaws.com/secure.notion-static.com/39feeffc-6b4b-4d69-80ea-5223c781600d/스크린샷_2022-05-31_오후_4.22.47.png)
+![3 클래스-다이어그램](https://user-images.githubusercontent.com/12508578/172994831-337c3c60-ee2a-49e4-9f1e-038cefbb0003.png)
