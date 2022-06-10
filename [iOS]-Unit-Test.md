@@ -19,7 +19,8 @@
 
 본격적인 테스트 코드 작성전에, 현재 구조를 다시 살펴보았습니다.
 
-![1.png](https://s3-us-west-2.amazonaws.com/secure.notion-static.com/2537113d-686e-4665-a85e-20d67b79982c/1.png)
+![1](https://user-images.githubusercontent.com/12508578/172995198-b3aecc95-ebdb-43eb-a326-11b83ca71daa.png)
+
 
 View 가 ViewModel 을 소유하고, ViewModel 이 Repository 를 소유하는 구조입니다.
 
@@ -50,13 +51,15 @@ class Repository {
 1. Repository 를 추상화하여 ViewModel 에서 생성자 주입
 2. Service 를 추상화하여 Repository 에서 생성자 주입
 
-![Untitled-2022-05-24-1720.png](https://s3-us-west-2.amazonaws.com/secure.notion-static.com/d4a3114c-941b-4bba-83bd-a48cce5c9c9e/Untitled-2022-05-24-1720.png)
+![2 추상화방향](https://user-images.githubusercontent.com/12508578/172995300-e74bc1cc-fbd4-4625-bd6d-c13610c55337.png)
+
 
 ### `방법1`. Repository 를 추상화하여 ViewModel 에 주입
 
 UseCase(테스트 대상) 이 데이터를 달라고 요청하는 객체-Repository 를 추상화 하는 방법입니다.
 
-![3-repository추상화.png](https://s3-us-west-2.amazonaws.com/secure.notion-static.com/824f386e-aa7e-4bc2-a65b-1e2cd9dc5d3f/3-repository추상화.png)
+![3-repository추상화](https://user-images.githubusercontent.com/12508578/172995390-8e3ad896-ff0a-4a94-8710-9b1a7972b625.png)
+
 
 ```swift
 protocol RepositoryProtocol {
@@ -84,6 +87,9 @@ Network 레이어를 고려하지 않고 테스트를 할 수 있게 되므로 U
 하지만 Network 레이어에 대해 검증하지 않는다는 단점이 있습니다. 
 
 ### `방법2`. Service 를 추상화하여 Repository 에서 생성자 주입
+
+![4-service추상화](https://user-images.githubusercontent.com/12508578/172995536-8bff3f27-d0c6-4f32-acc5-d9fc45adb4fe.png)
+
 - 결론부터 현재로서는 Repository가 상태를 지니지 않으므로 Mocking의 범위는 최소화하는 것이 옳다고 생각했습니다.
 
   - 현재 MVVM 구조에서는 대부분의 기능이 아래와 같은 구조로 API 요청을 보내고 응답을 받습니다.
@@ -130,6 +136,9 @@ Network 레이어를 고려하지 않고 테스트를 할 수 있게 되므로 U
 - Repository 들이 공통으로 사용하는 객체인 Service 를 추상화 하는 방법이 적합
 
 ## 결론
+
+![4 2-service추상화](https://user-images.githubusercontent.com/12508578/172995636-41e87c41-0077-4ec1-bc02-88bac66dcbe0.png)
+
 
 아직은 우리 프로젝트가 Repository 에서 상태를 저장하지 않으므로 Network 계층을 추상화 하는 방법이 적합하다고 판단된다.
 
