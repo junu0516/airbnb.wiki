@@ -138,3 +138,28 @@ class MockService: ServiceProtocol {
     - 또한 순수하게 Repository 자체를 테스트하기 위해서는 마찬가지로 MockNetwork 의존성을 주입받은 상태에서 테스트해야 한다고 봄
 - `rosa`:
     - 테스트 대상인 UseCase ~~~~
+
+
+
+---
+
+MVVM 구조에서 뷰모델을 테스트할 때 왜 Network 서비스 객체만 Mocking하면 된다고 생각했는가?
+결론부터 이야기하면 뷰모델만 테스트하는 경우더라도 Mocking의 범위는 최소화하는 것이 옳다고 생각했습니다.
+현재 MVVM 구조에서는 대부분의 기능이 아래와 같은 구조로 API 요청을 보내고 응답을 받습니다.
+요청 : (View, ViewController) -> (ViewModel) -> (Repository) -> (NetworkHandler)
+응답 : (NetworkHandler) -> (Respository) -> (ViewModel) -> (View, ViewController)
+현재 Alamofire을 사용하여 네트워크 요청&응답을 처리하는 NetworkHandler 라는 객체를 네트워크 계층으로 사용하고 있으며, 테스트 시에는 Alamofire과 같은 네트워크 라이브러리를 사용하지 않고 가짜로 서버처럼 행동하는 MockNetworkHandler 을 만들어 테스트하고자 했습니다.
+위와 같이 접근할 경우, 테스트 시 요청은 아래와 같은 형태가 됩니다.
+요청 : (View, ViewController) -> (ViewModel) -> (Repository) -> (MockNetworkHandler)
+응답 : (MockNetworkHandler) -> (Respository) -> (ViewModel) -> (View, ViewController)
+사실 뷰모델 하나만을 테스트하는 식으로 가면, 뷰모델이 의존하는 Repository 계층을 추상타입으로 의존하도록 한 후, MockRepository 구현체 인스턴스를 테스트 과정에서 뷰모델에 주입시켜서 테스트하는 방식도 떠올려 볼 수 있습니다.
+요청 : (View, ViewController) -> (ViewModel) -> (MockRepository) -> (MockNetworkHandler)
+응답 : (MockNetworkHandler) -> (MockRepository) -> (ViewModel) -> (View, ViewController)
+하지만 이럴 경우에는 Mocking의 범위가 네트워크 계층과 Repository 계층의 2가지 계층으로 늘어나게 된다는 점에서 현재 상황에서는 상대적으로 적합하지 않은 방식이라 생각했습니다.
+물론 MockRepository 를 가지는 뷰모델을 테스트하고, 부가적으로 실제 서비스에서 사용되는 Repository 의 로직을 검증하기 위해 별도로 MockNetworkHandler 를 사용해서 테스트를 한번 더 거칠 수도 있습니다.
+하지만 현재 클론코딩의 경우 Repository 객체는 모든 경우에 상태를 지니는 객체가 아닐 뿐더러 , 뷰모델과 네트워크 객체 간의 단순 중개 역할 만을 수행하고 있는 상황이기 때문에 뷰모델의 로직과 독립적으로 테스트를 요하는 메소드는 사실상 없다고 봐도 무방합니다.
+따라서 자체적인 캐싱 처리 등이 없는 실제 상황에서 Repository 는 뷰모델과 독립적으로 떨어뜨려놓고 생각하지 못하므로 별도의 테스트 대상으로는 굳이 간주할 필요가 없다고 봅니다.
+그러므로 위와 같이 굳이 Repository를 독립적으로 테스트할 필요가 없는 상황에서 Repository 자체를 Mocking해서 잠정적으로 테스트 대상이 되야 할 객체의 수를 늘려야 할 필요가 있는지 모르겠습니다.
+결국 테스트의 목적은 본질적으로 실제 서비스 상황에서 돌아가는 로직을 최대한 사전에 검증하고자 함에 있다고 봅니다.
+실 서버로부터의 응답을 받는 로직 등은, 현실적으로 테스트를 하기에 너무 비효율적이다 보니 제외하는 거지 이러한 상황을 뺀 나머지 로직들은 가능하면 테스트를 최대한 거치는 것이 이상적이라고 생각합니다.
+다시 말해, 뷰모델을 테스트하기로 했지만 Mocking의 범위를 최소화해서 가능하면 뷰모델 로직을 검증하는 범주에 실제 서비스에서 사용되는 Repository 구현체의 의존성 주입을 포함시키면 결과적으로 뷰모델 + Repository 두 가지 모두 테스트 범위 안에 들어오는 것입니다.
