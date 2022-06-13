@@ -61,8 +61,30 @@ repository.fetch(roomId: roomId) { [weak self] responseData in
     - __`DispatchGroup`__ 을 사용하여, 일련의 비동기적으로 실행되는 클로저가 순차적으로 처리되도록 함
     - __`async`__ , __`await`__ 을 통해 비동기로 실행되는 메소드를 따로 정의하여 순차적으로 실행되도록 처리
     
-## 03. UILabel, UIButton 등 생성 시, 반복적으로 사용되는 코드 줄이기(재사용 가능한 컴포넌트 만들기?)
-- 이것도 일요일에 구체적으로 써볼께요(시험이 있어서.. 토요일은 불가할 것 같습니다)
-- autolayout 관련해서 반복되는 코드 줄이시려고 Property Wrapper 쓰셨는데, autolayout 외에도 라벨에 들어가는 텍스트, 버튼 모서리 약간 둥글게 하기 등 각종 UI 요소들을 보면 은근 반복되는 뷰 설정하는 코드들이 많더라구요!
-- 해당 부분을 Property Wrapper을 좀 더 확장적으로 적용해서 재사용 가능한 컴포넌트 형태로 만들어보면 어떨까.. 생각했습니다!
-- 몇 가지를 실험해보고 실제로 적용 가능한 지 여부를 여기에 정리해볼께요!
+## 03. UILabel, UIButton 등 생성 시, 반복적으로 사용되는 코드 줄이기
+- 현재 Property Wrapper을 사용해서 아래와 같은 오토레이아웃 관련 설정 코드가 반복되는 것을 줄이고자 했습니다.
+```swift
+let someView = UIView()
+someView.translatesAutoresizingMaskIntoConstraints = false
+```
+```swift
+@propertyWrapper
+struct CodableLayoutView<T: UIView> {
+    private var view: T
+    var wrappedValue: T {
+        get {
+            self.view.translatesAutoresizingMaskIntoConstraints = false
+            return view
+        }
+        set { view = newValue }
+    }
+    
+    init(view: T) {
+        self.view = view
+    }
+}
+
+```
+- 위와 같이 Property Wrapper을 사용하여 정의한 @CodableLayoutView 어노테이션을 통해, 오토레이아웃의 대상이 되는 모든 뷰 요소에 대해서는 위의 설정이 적용됨을 암시할 수 있게 됩니다.
+- 하지만 각종 뷰 관련 코드를 작성하면서 오토레이아웃 설정 외에도 UILabel에 들어가는 텍스트 설정이나 모서리를 약간 둥글게 하는 설정 등 각종 UI 요소들 내부에 반복되는 설정 코드들이 많은 것을 확인할 수 있었습니다.
+- 따라서 Property Wrapper을 좀 더 확대하여 적용함으로써 반복되는 UI 설정 관련 코드를 줄이고 Property Wrapper 적용을 통한 재사용 가능한 각종 컴포넌트를 만들 수 있을 것이라고 생각했습니다.
