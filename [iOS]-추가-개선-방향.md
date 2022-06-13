@@ -35,10 +35,31 @@ A,B,C ViewController 가 화면에 뿌려주기 위해 동일한 데이터을 �
 - String, Integer 등의 타입으로 화면에 보여줄 필요한 데이터를 key-value 형식으로 받아오지만, 이미지 파일의 경우에는 이미지 데이터 자체가 아닌 해당 데이터를 요청하는 url을 응답으로 받게 됩니다.
 - 이럴 경우 화면에 모든 데이터를 보여주기 위해서는 필연적으로 __json 데이터 요청 -> 이미지 데이터 요청__ 의 과정을 순차적으로 거쳐야 합니다.
 - 하지만 __`UrlSession`__ 이나 , __`Alamofire`__ 와 같은 네트워크 라이브러리는 응답의 처리가 __비동기적으로 발생합니다.__
+- 따라서 비동기적인 2개의 요청을 순차적으로 처리하기 위해 중첩 콜백을 아래와 같이 적용해서 처리했습니다.
+```swift
+//숙소 데이터 요청(Repository에서 네트워크 계층으로 요청)
+repository.fetch(roomId: roomId) { [weak self] responseData in
+    self?.roomDetail.value = responseData
+    
+    //응답이 오면 다시 이미지 데이터 요청(콜백) 
+    for index in 0..<responseData.images.count {
+        self?.repository.fetchImage(imageUrl: responseData.images[index], { [weak self] imageData in
+            self?.didSuccessResponseImage?(imageData, index)
+        })
+    }
 
- 
- 
-
+    //응답이 오면 다시 이미지 데이터 요청(콜백)    
+    self?.repository.fetchImage(imageUrl: responseData.profileOfHost) { [weak self] responseImage in
+        self?.profileImage.value = responseImage
+    }
+}
+```
+- 비동기적으로 수행되는 응답 처리 클로저 내부에 다시 이미지 데이터를 요청하는 처리를 넣음으로써, 비동기적인 2개의 요청 흐름을 순차적으로 관리할 수 있는 것입니다.
+- 하지만 이러한 중첩 콜백은 순차적으로 처리해야 되는 요청의 개수가 많아질수록 가독성이 좋지 않은 코드로 이어질 가능성이 큽니다.
+- 현재는 2단계만 거치면 되기 때문에 중첩 클로저의 형태로 코드를 작성해도 이상해보이지 않을 수 있지만, 추후 중첩 클로저의 개수가 많아지면 이해하기 힘든 코드가 될 것입니다.
+- 이를 해결하고자, 추후 리팩토링 시에 아래 2가지 대안 중 적절한 것을 적용하면 될 것이라고 판단했습니다.
+    - __`DispatchGroup`__ 을 사용하여, 일련의 비동기적으로 실행되는 클로저가 순차적으로 처리되도록 함
+    - __`async`__ , __`await`__ 을 통해 비동기로 실행되는 메소드를 따로 정의하여 순차적으로 실행되도록 처리
     
 ## 03. UILabel, UIButton 등 생성 시, 반복적으로 사용되는 코드 줄이기(재사용 가능한 컴포넌트 만들기?)
 - 이것도 일요일에 구체적으로 써볼께요(시험이 있어서.. 토요일은 불가할 것 같습니다)
