@@ -153,5 +153,8 @@ Network 레이어를 고려하지 않고 테스트를 할 수 있게 되므로 U
     - 따라서 순수하게 UseCase 자체만을 빠르게 테스트 하기 위해서는 UseCase가 (MockNetowrk 의존성을 주입받은) MockRepository 의존성을 주입받은 상태에서 테스트해야 한다고 봄
     - 또한 순수하게 Repository 자체를 테스트하기 위해서는 마찬가지로 MockNetwork 의존성을 주입받은 상태에서 테스트해야 한다고 봄
 - `rosa`:
-    - 테스트 대상인 UseCase ~~~~
+  - 테스트 대상인 UseCase(=ViewModel) 을 테스트하기 위해서 두가지 방법을 비교해 본 결과, 현재 우리 프로젝트에서는 Network계층(service) 를 추상화 하는 편이 좋다는 것을 알게 되었습니다.
+  - Network 계층은 모든 Repository 에서 하나의 객체에게 메시지를 보내기 때문 입니다.
+  - Repository 를 추상화 한다면, UseCase(=ViewModel) 은 실제 API 통신하는 Repository 와 가짜 데이터를 가져오는 Repository 를 각각 만들어야 합니다. 즉, 하나의 UseCase를 테스트 하기위해서는 두개의 Concrete Repository 가 필요합니다.
+  - 현재 우리의 프로젝트는 Repository 가 상태를 가지고 있지않아 테스트 할 여지가 적으므로, Network 계층을 추상화 하는 방법이 적합했습니다.
 
